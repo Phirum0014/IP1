@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Brick Wall</title>
+  <style>
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      display:flex;
+      align-items:flex-start;
+      justify-content:flex-start;
+      padding:30px;
+    }
+
+    .canvas-wrap{
+      background: #fff;
+      /* center the wall roughly like the screenshot */
+      padding: 10px 30px;
+    }
+
+    canvas {
+      display:block;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.04);
+    }
+
+    /* small caption like the screenshot */
+    .title {
+      font-weight:700;
+      font-size:26px;
+      letter-spacing: 2px;
+      color:#000;
+      margin-bottom:10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas-wrap">
+    <div class="title">PRACTICE JS 1:</div>
+    <canvas id="wall" width="520" height="400"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('wall');
+    const ctx = canvas.getContext('2d');
+
+    // Brick and layout settings (tweak these to change the look)
+    const brickW = 44;      // brick width
+    const brickH = 20;      // brick height
+    const mortar = 6;       // gap between bricks (creates mortar lines)
+    const rows = 10;        // number of brick rows
+    const cols = 10;        // average bricks per full row (some rows are offset)
+    const wallPadding = 12; // padding inside the outer wall frame
+
+    // Colors
+    const brickColor = '#c84f24'; // brick fill (orange-red)
+    const strokeColor = '#000000'; // mortar & brick edge color (black)
+
+    // compute wall size
+    const wallInnerWidth = cols * brickW + (cols - 1) * mortar;
+    const wallInnerHeight = rows * brickH + (rows - 1) * mortar;
+
+    // resize canvas to fit wall + padding (keeps proportions)
+    canvas.width = wallInnerWidth + wallPadding * 2;
+    canvas.height = wallInnerHeight + wallPadding * 2;
+
+    // function to draw one brick (filled + stroked)
+    function drawBrick(x, y, w, h) {
+      // fill
+      ctx.fillStyle = brickColor;
+      ctx.fillRect(x, y, w, h);
+
+      // stroke - draw a thick outline to create the black mortar lines
+      ctx.lineWidth = 4; // thickness of mortar lines
+      ctx.strokeStyle = strokeColor;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    // clear and set background of wall's interior to a thin black border area (so outer frame shows)
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // draw outer frame (thicker black border, like the picture)
+    const outerX = 0.5;
+    const outerY = 0.5;
+    const outerW = canvas.width - 1;
+    const outerH = canvas.height - 1;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = strokeColor;
+    ctx.strokeRect(outerX, outerY, outerW, outerH);
+
+    // draw bricks row by row; alternate rows offset by half a brick + half mortar to create stagger
+    for (let r = 0; r < rows; r++) {
+      // stagger every other row
+      const offset = (r % 2 === 1) ? Math.round((brickW + mortar) / 2) : 0;
+
+      // starting x for this row
+      // make sure offset doesn't stick out of the wall: allow bricks to extend slightly beyond wall edges then clipped by outer border visually
+      let startX = wallPadding - offset;
+
+      // y position for this row
+      const y = wallPadding + r * (brickH + mortar);
+
+      // place enough bricks across to fill the wall width + one extra for staggered rows
+      // we compute how many bricks we need to draw to cover the entire inner area
+      const needed = Math.ceil((wallInnerWidth + offset) / (brickW + mortar)) + 1;
+
+      for (let c = 0; c < needed; c++) {
+        const x = startX + c * (brickW + mortar);
+
+        // clip bricks that fall fully outside the inner wall area (to avoid drawing far off-canvas)
+        if (x + brickW < wallPadding - brickW || x > canvas.width - wallPadding + brickW) continue;
+
+        drawBrick(x, y, brickW, brickH);
+      }
+    }
+
+    // Add a slim inner border line (to look similar to the reference)
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = strokeColor;
+    ctx.strokeRect(wallPadding - 4, wallPadding - 4, wallInnerWidth + 8, wallInnerHeight + 8);
+
+  </script>
+</body>
+</html>
