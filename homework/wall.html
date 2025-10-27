@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Brick Wall Canvas</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #ffffff;
+    }
+    canvas {
+      border: 1px solid #000;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="wallCanvas" width="800" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById('wallCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const brickWidth = 60;
+    const brickHeight = 30;
+    const mortar = 4; // gap between bricks
+
+    const brickColor = '#d35400'; // brick orange
+    const mortarColor = '#000000'; // black lines
+
+    function drawBrickWall() {
+      // fill background with mortar color
+      ctx.fillStyle = mortarColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let row = 0;
+      for (let y = 0; y < canvas.height; y += brickHeight + mortar) {
+        let offset = (row % 2 === 0) ? 0 : (brickWidth / 2);
+        for (let x = -offset; x < canvas.width; x += brickWidth) {
+          ctx.fillStyle = brickColor;
+          ctx.fillRect(x + mortar/2, y + mortar/2, brickWidth - mortar, brickHeight - mortar);
+        }
+        row++;
+      }
+    }
+
+    drawBrickWall();
+  </script>
+</body>
+</html>
