@@ -1,0 +1,64 @@
+version: "3.8"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672" # AMQP
+      - "15672:15672" # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    networks:
+      - nested-network
+
+  postgres:
+    image: postgres:15
+    container_name: nested-lab-postgres
+    environment:
+      POSTGRES_USER: gicuser
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: gicdb
+    ports:
+      - "5433:5432"  # Host port 5433 -> Container port 5432
+    networks:
+      - nested-network
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: gicuser
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: gicdb
+    depends_on:
+      - rabbitmq
+      - postgres
+    networks:
+      - nested-network
+
+  order-worker:
+    build: ./order-worker
+    container_name: order-worker
+    environment:
+      RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: gicuser
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: gicdb
+    depends_on:
+      - rabbitmq
+      - postgres
+    networks:
+      - nested-network
+
+networks:
+  nested-network:
+    driver: bridge
