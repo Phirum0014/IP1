@@ -1,7 +1,8 @@
-import { Column, PrimaryGeneratedColumn } from 'typeorm';
+import { ReceiptsModule } from 'src/receipts/receipts.module';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-
-export abstract class ReceiptEntity {
+@Entity('reciept')
+export class Receipt {
     @PrimaryGeneratedColumn('uuid')
     receiptId: string;
 
